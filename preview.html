@@ -1,0 +1,85 @@
+<div id="mirror-preview" aria-label="MagicMirror display simulation">
+  <div class="preview-bar"><span>MAGICMIRROR / DESIGN PREVIEW</span><span>Sample weather, events & news</span></div>
+  <main class="mirror-screen">
+    <div class="mirror-top">
+      <section aria-label="Clock and calendar">
+        <div class="mirror-clock">
+        <p class="date">Saturday, November 28</p>
+        <div class="time">8:24<span class="period"> AM</span></div>
+        </div>
+        <p class="location">CINCINNATI, OHIO</p>
+        <div class="agenda">
+          <h2>COMING UP <span>DEMO</span></h2>
+          <div class="event"><span>Build the mirror</span><span>Tomorrow · 9 AM</span></div>
+          <div class="event"><span>CS study session</span><span>Mon · 2 PM</span></div>
+          <div class="event"><span>Project documentation</span><span>Tue · 6 PM</span></div>
+        </div>
+      </section>
+      <section class="weather" aria-label="Sample Cincinnati weather">
+        <p class="location">CINCINNATI</p>
+        <div class="temperature">☁ <span class="degrees">42°</span></div>
+        <p>Partly cloudy</p>
+        <p class="secondary">Feels like <span class="feels">38°</span> · Wind 6 mph</p>
+        <div class="forecast"><div><span>Sun</span><span>☀</span><span class="high">46°</span></div><div><span>Mon</span><span>☁</span><span class="high">43°</span></div><div><span>Tue</span><span>☂</span><span class="high">40°</span></div></div>
+      </section>
+    </div>
+    <section class="greeting" aria-label="Greeting"><p class="salutation">Good morning.</p><p>Make something worth waking up for.</p></section>
+    <footer class="news"><p class="location">YOUR DAILY BRIEF · SAMPLE HEADLINE</p><p class="headline">Small steps today. A working smart mirror tomorrow.</p><span>PERSONAL PROJECT / MAGICMIRROR²</span></footer>
+  </main>
+</div>
+<style>
+  #mirror-preview { font-family: 'Helvetica Neue', Arial, sans-serif; color: #eee; line-height:1.4; }
+  #mirror-preview * { box-sizing: border-box; }
+  #mirror-preview .preview-bar { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; padding:12px 18px; background:#202020; color:#bcbcbc; font-size:11px; letter-spacing:1px; }
+  #mirror-preview .mirror-screen { background:#000; min-height:650px; padding:38px; display:flex; flex-direction:column; }
+  #mirror-preview p { margin:0; }
+  #mirror-preview .mirror-top { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  #mirror-preview .mirror-clock { display:flex; flex-direction:column; gap:12px; margin-bottom:12px; }
+  #mirror-preview .date { display:block; position:static; color:#aaa; font-size:19px; line-height:1.4; margin:0; }
+  #mirror-preview .time { display:block; position:static; height:auto; margin:0; font-size:72px; line-height:1.15; font-weight:300; letter-spacing:-3px; font-variant-numeric:tabular-nums; }
+  #mirror-preview .period { font-size:22px; letter-spacing:0; color:#aaa; }
+  #mirror-preview .location { font-size:11px; letter-spacing:2px; color:#999; }
+  #mirror-preview .agenda { margin-top:30px; max-width:350px; }
+  #mirror-preview h2 { font-size:12px; font-weight:400; letter-spacing:2px; margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid #444; }
+  #mirror-preview h2 span { color:#888; font-size:10px; }
+  #mirror-preview .event { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-size:13px; margin:12px 0; }
+  #mirror-preview .event span:last-child { color:#aaa; }
+  #mirror-preview .weather { text-align:right; }
+  #mirror-preview .temperature { font-size:58px; font-weight:300; margin:8px 0; }
+  #mirror-preview .secondary { color:#999; font-size:12px; margin-top:8px; }
+  #mirror-preview .forecast { display:flex; gap:24px; justify-content:flex-end; margin-top:24px; font-size:14px; }
+  #mirror-preview .forecast div { display:grid; gap:10px; text-align:center; }
+  #mirror-preview .forecast div span:first-child { color:#999; }
+  #mirror-preview .greeting { flex:1; padding:76px 0; text-align:center; }
+  #mirror-preview .salutation { font-size:38px; font-weight:300; }
+  #mirror-preview .greeting p:last-child { margin-top:10px; color:#aaa; font-size:16px; }
+  #mirror-preview .news { text-align:center; }
+  #mirror-preview .headline { margin:12px 0 24px; font-size:21px; font-weight:300; }
+  #mirror-preview .news>span { font-size:10px; color:#666; letter-spacing:2px; }
+  @media(max-width:540px) { #mirror-preview .mirror-screen{padding:22px;min-height:680px;} #mirror-preview .mirror-top{gap:24px;grid-template-columns:1fr;} #mirror-preview .weather{text-align:left;} #mirror-preview .forecast{justify-content:flex-start;} #mirror-preview .time{font-size:60px;} #mirror-preview .greeting{padding:42px 0;} #mirror-preview .salutation{font-size:30px;} #mirror-preview .agenda{max-width:none;} }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('mirror-preview');
+  const state = { hour24: false, celsius: false, calendar: true, greeting: true };
+  function render() {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',hour:'numeric',minute:'2-digit',hour12:!state.hour24}).formatToParts(now);
+    const clock = parts.filter(p => p.type !== 'dayPeriod').map(p=>p.value).join('').trim();
+    root.querySelector('.time').replaceChildren(document.createTextNode(clock));
+    const period = document.createElement('span'); period.className='period'; period.textContent=' '+(parts.find(p=>p.type==='dayPeriod')?.value || ''); root.querySelector('.time').append(period);
+    root.querySelector('.date').textContent = new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'}).format(now);
+    const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'}).format(now));
+    root.querySelector('.salutation').textContent = hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.';
+    const temp = f => (state.celsius ? Math.round((f-32)*5/9) : f)+'°';
+    root.querySelector('.degrees').textContent=temp(42);
+    root.querySelector('.feels').textContent=temp(38);
+    root.querySelectorAll('.high').forEach((el,i)=>el.textContent=temp([46,43,40][i]));
+    root.querySelector('.agenda').hidden=!state.calendar;
+    root.querySelector('.greeting').hidden=!state.greeting;
+  }
+  render();
+  const timer=setInterval(()=>{if(!root.isConnected)clearInterval(timer);else render();},1000);
+  if(globalThis.Tweak){ const tweak=new Tweak({container:root,onChange:render}); tweak.addToggle(state,'hour24',{label:'24-hour clock'}); tweak.addToggle(state,'celsius',{label:'Celsius'}); tweak.addToggle(state,'calendar',{label:'Show calendar'}); tweak.addToggle(state,'greeting',{label:'Show greeting'}); }
+})();
+</script>
